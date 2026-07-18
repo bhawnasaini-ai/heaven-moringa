@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heaven Moringa | Organic Superfoods</title>
+    
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() { emailjs.init("ImPf0qtW6owoOswRB"); })();
+    </script>
+
+    <style>
+        :root { 
+            --primary: #2e8b57; --dark: #1a5632; --light: #f4f9f4; 
+            --text: #333333; --danger: #d9534f; --accent: #d4af37; 
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--light); color: var(--text); overflow-x: hidden; }
+        
+        #loadingView, #authView { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--primary); z-index: 3000; display: flex; justify-content: center; align-items: center; color: white; flex-direction: column; }
+        #authView { background: linear-gradient(rgba(26, 86, 50, 0.8), rgba(46, 139, 87, 0.8)), url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1920&q=80') center/cover; display: none; }
+        .auth-card { background: white; padding: 3rem; border-radius: 16px; width: 90%; max-width: 400px; text-align: center; color: var(--text); box-shadow: 0 15px 35px rgba(0,0,0,0.2); }
+        .auth-tabs { display: flex; gap: 1rem; margin: 1.5rem 0; border-bottom: 2px solid #eee; justify-content: center; }
+        .auth-tab { cursor: pointer; color: #999; padding: 0.5rem; font-weight: bold; transition: color 0.3s; }
+        .auth-tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -2px; }
+        
+        #appView { display: none; }
+        header { background: white; position: sticky; top:0; z-index: 100; box-shadow: 0 2px 15px rgba(0,0,0,0.08); transition: all 0.3s ease; }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 1rem 5%; max-width: 1400px; margin: auto; flex-wrap: wrap; gap: 15px; }
+        .logo { font-size: 1.6rem; font-weight: 900; color: var(--primary); cursor: pointer; letter-spacing: 1px; }
+        
+        .search-container { flex-grow: 1; max-width: 500px; display: flex; border: 1px solid #e0e0e0; border-radius: 30px; overflow: hidden; }
+        .search-container input { margin: 0; border: none; padding: 0.8rem 1.2rem; width: 100%; outline: none; background: #fafafa; }
+        .search-container button { background: var(--primary); color: white; border: none; padding: 0 1.5rem; cursor: pointer; font-weight: bold; transition: background 0.3s;}
+        .search-container button:hover { background: var(--dark); }
+        
+        .nav-links { display: flex; gap: 1.5rem; list-style: none; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text); font-weight: 600; cursor: pointer; transition: color 0.2s; font-size: 0.95rem;}
+        .nav-links a:hover { color: var(--primary); }
+
+        .category-bar { background: var(--primary); padding: 0.6rem 5%; color: white; display: flex; gap: 1.5rem; font-size: 0.95rem; font-weight: 500; overflow-x: auto; white-space: nowrap; box-shadow: inset 0 2px 5px rgba(0,0,0,0.1); }
+        .category-bar span { cursor: pointer; padding: 0.3rem 0.8rem; border-radius: 20px; transition: background 0.3s; }
+        .category-bar span:hover { background: rgba(255,255,255,0.2); }
+        
+        section { padding: 2rem 5% 4rem; max-width: 1400px; margin: 30px auto 0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2rem; margin-top: 1rem; }
+        .card { background: white; padding: 1.5rem; border-radius: 12px; text-align: center; border: 1px solid #eaeaea; transition: all 0.3s ease; position: relative; display: flex; flex-direction: column;}
+        .card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.08); border-color: var(--primary); }
+        .wishlist-btn { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.8); border-radius:50%; width:35px; height:35px; border: none; font-size: 1.2rem; cursor: pointer; color: #ccc; transition: all 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+        .wishlist-btn.active { color: var(--danger); }
+        
+        .product-image { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 1rem; cursor:pointer;}
+        .product-icon-fallback { font-size: 4rem; height: 200px; display:flex; justify-content:center; align-items:center; background:#f9f9f9; border-radius:8px; margin-bottom:1rem; cursor:pointer;}
+        
+        input, textarea, select { width: 100%; padding: 0.9rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 8px; outline: none; transition: border 0.3s; }
+        input:focus, textarea:focus { border-color: var(--primary); }
+        .btn { background: var(--primary); color: white; padding: 0.9rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; transition: background 0.3s; margin-top: auto;}
+        .btn:hover { background: var(--dark); }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-accent:hover { background: #b8962c; }
+        
+        .modal-overlay { position: fixed; top: 0; right: -100%; width: 100%; max-width: 450px; height: 100vh; background: white; z-index: 1001; box-shadow: -10px 0 30px rgba(0,0,0,0.1); transition: right 0.4s cubic-bezier(0.1, 0.9, 0.2, 1); padding: 2.5rem; display: flex; flex-direction: column; overflow-y: auto; }
+        .modal-overlay.open { right: 0; }
+        .close-btn { font-size: 1.5rem; cursor: pointer; color: #aaa; position: absolute; top: 1.5rem; right: 1.5rem; transition: color 0.3s; }
+        .close-btn:hover { color: var(--danger); }
+        
+        .center-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9); background: white; z-index: 2000; padding: 2.5rem; border-radius: 16px; width: 90%; max-width: 500px; box-shadow: 0 25px 50px rgba(0,0,0,0.2); opacity: 0; pointer-events: none; transition: 0.3s; text-align: center; }
+        .center-modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+        .modal-backdrop { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); z-index: 1999; display: none; backdrop-filter: blur(3px); }
+        .modal-backdrop.open { display: block; }
+
+        .payment-methods { display: flex; gap: 10px; margin-bottom: 1.5rem; }
+        .pay-method { flex: 1; padding: 1rem; border: 1px solid #ddd; border-radius: 8px; text-align: center; cursor: pointer; font-weight: 600; color: #666; transition: all 0.3s; }
+        .pay-method.selected { border-color: var(--primary); background: var(--light); color: var(--primary); border-width: 2px; }
+        
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #222; color: white; padding: 1rem 2rem; border-radius: 30px; z-index: 9999; display: none; font-weight: bold; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+
+        @media (max-width: 768px) {
+            .search-container { order: 3; max-width: 100%; margin-top: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loadingView">
+        <h2 style="margin-bottom: 10px; font-size: 2rem;">🌿 Heaven Moringa</h2>
+        <p>Loading your organic experience...</p>
+    </div>
+
+    <div id="authView">
+        <div class="auth-card">
+            <h2 style="color: var(--primary); font-size: 2rem; margin-bottom: 5px;">🌿 Heaven Moringa</h2>
+            <p style="color: #777; font-size: 0.95rem;">Pure Nature, Pure Health</p>
+            
+            <div class="auth-tabs">
+                <span class="auth-tab active" onclick="switchAuthTab('login')" id="tabLogin">Login</span>
+                <span class="auth-tab" onclick="switchAuthTab('register')" id="tabRegister">Register</span>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <input type="email" id="authEmail" placeholder="Email Address">
+                <input type="password" id="authPwd" placeholder="Password (min 6 chars)">
+                <button type="button" class="btn" id="authBtn">Login to Store</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="appView">
+        <header>
+            <nav>
+                <div class="logo" onclick="window.scrollTo(0,0)">🌿 Heaven Moringa</div>
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="Search our organic collection...">
+                    <button onclick="searchStore()">Search</button>
+                </div>
+                <ul class="nav-links">
+                    <li><a onclick="openModal('profileModal')">Profile</a></li>
+                    <li><a onclick="openModal('ordersModal')">Orders</a></li>
+                    <li><a onclick="openModal('wishlistModal')">Wishlist</a></li>
+                    <li><a onclick="openModal('cartModal')">Cart (<span id="cartCount" style="color:var(--primary); font-weight:bold;">0</span>)</a></li>
+                    <li><a style="color:var(--danger);" id="logoutBtn">Logout</a></li>
+                </ul>
+            </nav>
+            <div class="category-bar">
+                <span onclick="filterCategory('All')">All Products</span>
+                <span onclick="filterCategory('Powder')">Organic Powders</span>
+                <span onclick="filterCategory('Tea')">Herbal Teas</span>
+                <span onclick="filterCategory('Capsule')">Wellness Capsules</span>
+                <span onclick="filterCategory('Oil')">Skincare Oils</span>
+            </div>
+        </header>
+
+        <section id="products">
+            <h2 style="font-size: 2.2rem; color: var(--dark); margin-bottom: 1.5rem; text-align: center;">Our Premium Collection</h2>
+            <div class="grid" id="products-list">
+                <p style="text-align: center; width: 100%; color: #888;">Loading database...</p>
+            </div>
+        </section>
+
+        <div class="modal-backdrop" id="quickViewBackdrop" onclick="closeQuickView()"></div>
+        <div class="center-modal" id="quickViewModal">
+            <span class="close-btn" onclick="closeQuickView()">✕</span>
+            <div id="qvImageContainer"></div>
+            <h2 id="qvName" style="color: var(--dark); margin: 10px 0 5px;">Product Name</h2>
+            <div style="color: var(--accent); font-size: 1.1rem; margin: 0.5rem 0;">★★★★★</div>
+            <h3 id="qvPrice" style="color: var(--primary); font-size: 2rem; margin: 1rem 0;">₹0</h3>
+            <p id="qvDesc" style="color: #666; line-height: 1.6; margin-bottom: 2rem;">Description goes here.</p>
+            <button class="btn" id="qvAddBtn">Add to Cart</button>
+        </div>
+
+        <div id="cartModal" class="modal-overlay">
+            <span class="close-btn" onclick="closeModal('cartModal')">✕</span>
+            <h2 style="color: var(--dark); margin-bottom: 1rem;">Your Cart</h2>
+            <div id="cartItemsList" style="flex-grow: 1; overflow-y: auto;"></div>
+            <h3 style="margin: 1.5rem 0; padding-top: 1rem; border-top: 2px solid #eee;">Total: ₹<span id="cartTotal">0</span></h3>
+            <button class="btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+        </div>
+
+        <div id="wishlistModal" class="modal-overlay">
+            <span class="close-btn" onclick="closeModal('wishlistModal')">✕</span>
+            <h2 style="color: var(--dark); margin-bottom: 1rem;">My Wishlist</h2>
+            <div id="wishlistItems" style="flex-grow:1;"><p style="color:#999; text-align:center;">Your wishlist is empty.</p></div>
+        </div>
+
+        <div id="profileModal" class="modal-overlay">
+            <span class="close-btn" onclick="closeModal('profileModal')">✕</span>
+            <h2 style="color: var(--dark); margin-bottom: 5px;">My Profile</h2>
+            <p style="color: #777; margin-bottom: 2rem; font-size: 0.9rem;">Save default details for faster checkout.</p>
+            <input type="text" id="profName" placeholder="Full Name">
+            <input type="text" id="profPhone" placeholder="Mobile Number">
+            <textarea id="profAddress" placeholder="Complete Delivery Address" rows="4"></textarea>
+            <button class="btn" onclick="saveProfile()" id="profSaveBtn">Save Details</button>
+        </div>
+
+        <div id="ordersModal" class="modal-overlay">
+            <span class="close-btn" onclick="closeModal('ordersModal')">✕</span>
+            <h2 style="color: var(--dark); margin-bottom: 1rem;">Order History</h2>
+            <div id="myOrdersList"></div>
+        </div>
+
+        <div id="checkoutModal" class="modal-overlay">
+            <span class="close-btn" onclick="closeModal('checkoutModal')">✕</span>
+            <h2 style="color: var(--dark); margin-bottom: 1.5rem;">Secure Checkout</h2>
+            
+            <h4 style="margin-bottom: 0.8rem; color: #555;">Shipping Details</h4>
+            <input type="text" id="shipName" placeholder="Full Name">
+            <input type="text" id="shipPhone" placeholder="Mobile Number">
+            <input type="email" id="shipEmail" placeholder="Email for Receipt">
+            <textarea id="shipAddress" placeholder="Full Delivery Address" rows="3"></textarea>
+            
+            <h4 style="margin: 1.5rem 0 0.8rem; color: #555;">Discount Code</h4>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="couponCode" placeholder="Enter Code (HEAVEN10)" style="margin-bottom: 0;">
+                <button class="btn" style="width:auto; background: #555;" onclick="applyCoupon()">Apply</button>
+            </div>
+
+            <h4 style="margin: 1.5rem 0 0.8rem; color: #555;">Payment Method</h4>
+            <div class="payment-methods">
+                <div class="pay-method selected" id="payCOD" onclick="selectPayment('COD')">Cash on Delivery</div>
+                <div class="pay-method" id="payUPI" onclick="selectPayment('UPI')">GPay / UPI</div>
+            </div>
+
+            <div style="background: var(--light); padding: 1.5rem; border-radius: 8px; margin: 1.5rem 0; border: 1px solid #dcf0e2;">
+                <h3 style="color: var(--dark);">Final Total: ₹<span id="checkoutTotal">0</span></h3>
+            </div>
+            
+            <button class="btn btn-accent" onclick="placeOrderFinal()" id="finalOrderBtn" style="padding: 1.2rem; font-size: 1.1rem;">Place Order Now</button>
+        </div>
+    </div>
+
+    <div id="toastMessage" class="toast"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, where, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const app = initializeApp({
+            apiKey: "AIzaSyDSotV0jSZXSaDElmVVCoR1cgagcxYO6DQ",
+            authDomain: "heaven-moringa.firebaseapp.com",
+            projectId: "heaven-moringa"
+        });
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        window.showToast = (msg) => { 
+            const t = document.getElementById('toastMessage'); 
+            t.innerText = msg; t.style.display = 'block'; 
+            setTimeout(() => t.style.display = 'none', 3000); 
+        }
+        window.openModal = (id) => document.getElementById(id).classList.add('open');
+        window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+        
+        window.switchAuthTab = (mode) => {
+            window.authMode = mode;
+            document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+            document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+            document.getElementById('authBtn').innerText = mode === 'login' ? 'Login to Store' : 'Create Account';
+        }
+        window.authMode = 'login';
+
+        onAuthStateChanged(auth, (user) => {
+            document.getElementById('loadingView').style.display = 'none';
+            if (user) {
+                document.getElementById('authView').style.display = 'none';
+                document.getElementById('appView').style.display = 'block';
+                loadProfile(user.uid);
+                loadMyOrders(user.uid);
+            } else {
+                document.getElementById('authView').style.display = 'flex';
+                document.getElementById('appView').style.display = 'none';
+            }
+        });
+
+        document.getElementById('authBtn').addEventListener('click', async () => {
+            const e = document.getElementById('authEmail').value;
+            const p = document.getElementById('authPwd').value;
+            const btn = document.getElementById('authBtn');
+            if(!e || !p) return window.showToast("Please enter email and password.");
+            
+            btn.innerText = "Authenticating...";
+            try { 
+                if (window.authMode === 'login') await signInWithEmailAndPassword(auth, e, p);
+                else await createUserWithEmailAndPassword(auth, e, p);
+            } catch (err) { 
+                window.showToast(err.message.replace('Firebase: ','')); 
+                btn.innerText = window.authMode === 'login' ? 'Login to Store' : 'Create Account';
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => { signOut(auth); window.cart = []; window.updateCart(); });
+
+        window.saveProfile = async () => {
+            const btn = document.getElementById('profSaveBtn'); btn.innerText = "Saving...";
+            try {
+                await setDoc(doc(db, "users", auth.currentUser.uid), {
+                    name: document.getElementById('profName').value,
+                    phone: document.getElementById('profPhone').value,
+                    address: document.getElementById('profAddress').value
+                });
+                window.showToast("Profile Saved!"); window.closeModal('profileModal');
+                loadProfile(auth.currentUser.uid); 
+            } catch(e) { window.showToast("Failed to save profile."); }
+            btn.innerText = "Save Details";
+        }
+
+        async function loadProfile(uid) {
+            const docSnap = await getDoc(doc(db, "users", uid));
+            if (docSnap.exists()) {
+                const data = docSnap.data();
+                document.getElementById('profName').value = document.getElementById('shipName').value = data.name || '';
+                document.getElementById('profPhone').value = document.getElementById('shipPhone').value = data.phone || '';
+                document.getElementById('profAddress').value = document.getElementById('shipAddress').value = data.address || '';
+            }
+            document.getElementById('shipEmail').value = auth.currentUser.email;
+        }
+
+        window.allProducts = []; window.wishlist = [];
+        
+        onSnapshot(collection(db, "products"), (snap) => {
+            window.allProducts = [];
+            snap.forEach(doc => { let d = doc.data(); d.id = doc.id; window.allProducts.push(d); });
+            renderProducts(window.allProducts);
+        });
+
+        window.filterCategory = (cat) => {
+            if(cat === 'All') renderProducts(window.allProducts);
+            else renderProducts(window.allProducts.filter(p => p.name.includes(cat) || p.description.includes(cat)));
+        }
+        window.searchStore = () => {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            renderProducts(window.allProducts.filter(p => p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term)));
+        }
+
+        function renderProducts(productsList) {
+            let html = '';
+            productsList.forEach((p, index) => {
+                const isWished = window.wishlist.includes(p.name) ? 'active' : '';
+                // RENDER IMAGE OR FALLBACK ICON
+                const visual = p.image ? `<img src="${p.image}" class="product-image" onclick="window.openQuickView(${index})">` : `<div class="product-icon-fallback" onclick="window.openQuickView(${index})">${p.icon}</div>`;
+                
+                html += `
+                <div class="card">
+                    <button class="wishlist-btn ${isWished}" onclick="window.toggleWishlist('${p.name.replace(/'/g, "\\'")}', this, event)">❤</button>
+                    ${visual}
+                    <h3 style="cursor:pointer; color:var(--dark); margin:0.5rem 0;" onclick="window.openQuickView(${index})">${p.name}</h3>
+                    <p style="color:#777; font-size:0.9rem; margin-bottom:1rem; height:40px; overflow:hidden;">${p.description}</p>
+                    <h2 style="color:var(--primary); margin-bottom:1rem;">₹${p.price}</h2>
+                    <button class="btn" onclick="window.addToCart('${p.name.replace(/'/g, "\\'")}', ${p.price})">Add to Cart</button>
+                </div>`;
+            });
+            document.getElementById('products-list').innerHTML = html || '<div style="grid-column: 1/-1; text-align:center; padding: 3rem;"><h3 style="color:#777;">No products match your search.</h3></div>';
+        }
+
+        window.openQuickView = (index) => {
+            const p = window.allProducts[index];
+            const visual = p.image ? `<img src="${p.image}" style="width:100%; height:250px; object-fit:cover; border-radius:8px; margin-bottom:1rem;">` : `<div style="font-size: 5rem; margin-bottom: 1rem;">${p.icon}</div>`;
+            
+            document.getElementById('qvImageContainer').innerHTML = visual;
+            document.getElementById('qvName').innerText = p.name;
+            document.getElementById('qvPrice').innerText = `₹${p.price}`;
+            document.getElementById('qvDesc').innerText = p.description;
+            document.getElementById('qvAddBtn').onclick = () => { window.addToCart(p.name, p.price); window.closeQuickView(); };
+            
+            document.getElementById('quickViewBackdrop').classList.add('open');
+            document.getElementById('quickViewModal').classList.add('open');
+        }
+        window.closeQuickView = () => {
+            document.getElementById('quickViewBackdrop').classList.remove('open');
+            document.getElementById('quickViewModal').classList.remove('open');
+        }
+
+        window.toggleWishlist = (name, btnElement, event) => {
+            event.stopPropagation();
+            const idx = window.wishlist.indexOf(name);
+            if(idx > -1) { window.wishlist.splice(idx, 1); btnElement.classList.remove('active'); window.showToast("Removed from wishlist");}
+            else { window.wishlist.push(name); btnElement.classList.add('active'); window.showToast("Saved to wishlist!");}
+            
+            let html = '';
+            window.wishlist.forEach(item => { html += `<div style="padding:15px; border-bottom:1px solid #eee; font-weight:500; display:flex; justify-content:space-between;"><span>❤ ${item}</span></div>`; });
+            document.getElementById('wishlistItems').innerHTML = html || '<div style="text-align:center; padding:2rem; color:#999;"><h3>Your wishlist is empty</h3><p>Save items you love here!</p></div>';
+        }
+
+        window.cart = []; window.discount = 0; window.paymentMethod = 'COD';
+        window.addToCart = (name, price) => { window.cart.push({name, price: parseFloat(price)}); window.updateCart(); window.showToast(`Added to cart!`); }
+        
+        window.updateCart = () => {
+            document.getElementById('cartCount').innerText = window.cart.length;
+            let total = 0, html = '';
+            window.cart.forEach((item, i) => {
+                total += item.price;
+                html += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:10px;">
+                            <span style="font-weight:600; color:var(--dark);">${item.name}</span>
+                            <span>₹${item.price} <button onclick="window.cart.splice(${i},1); window.updateCart()" style="color:var(--danger); background:#ffe5e5; padding:5px 10px; border-radius:4px; border:none; cursor:pointer; margin-left:15px; font-weight:bold;">✕</button></span>
+                         </div>`;
+            });
+            document.getElementById('cartItemsList').innerHTML = html || '<div style="text-align:center; padding:2rem; color:#999;"><h3>Your cart is empty</h3><p>Time to add some superfoods!</p></div>';
+            document.getElementById('cartTotal').innerText = total;
+            document.getElementById('checkoutTotal').innerText = total - window.discount;
+            return total;
+        }
+
+        window.proceedToCheckout = () => {
+            if(window.cart.length === 0) return window.showToast("Your cart is empty!");
+            window.closeModal('cartModal'); window.discount = 0; window.updateCart(); window.openModal('checkoutModal');
+        }
+
+        window.applyCoupon = () => {
+            if(document.getElementById('couponCode').value.toUpperCase() === 'HEAVEN10') {
+                window.discount = window.updateCart() * 0.10;
+                document.getElementById('checkoutTotal').innerText = window.updateCart() - window.discount;
+                window.showToast("10% Discount Applied!");
+            } else window.showToast("Invalid Code");
+        }
+        
+        window.selectPayment = (m) => {
+            window.paymentMethod = m;
+            document.getElementById('payCOD').classList.remove('selected'); document.getElementById('payUPI').classList.remove('selected');
+            document.getElementById(`pay${m}`).classList.add('selected');
+        }
+
+        window.placeOrderFinal = async () => {
+            const name = document.getElementById('shipName').value.trim();
+            const phone = document.getElementById('shipPhone').value.trim();
+            const address = document.getElementById('shipAddress').value.trim();
+            const emailAddr = document.getElementById('shipEmail').value.trim(); 
+            const btn = document.getElementById('finalOrderBtn');
+            
+            if(!name || !phone || !address || !emailAddr) return window.showToast("Please fill all details.");
+            if(!emailAddr.includes('@') || !emailAddr.includes('.')) return window.showToast("Please enter a valid email address.");
+
+            btn.innerText = "Processing Securely...";
+            const orderID = 'HM-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+            const finalPrice = window.updateCart() - window.discount;
+            const itemNames = window.cart.map(i => i.name).join(', ');
+
+            try {
+                await addDoc(collection(db, "orders"), {
+                    orderID: orderID, userId: auth.currentUser.uid, customerEmail: emailAddr,
+                    shippingName: name, shippingPhone: phone, shippingAddress: address,
+                    items: window.cart, totalPaid: finalPrice, paymentMethod: window.paymentMethod,
+                    status: "Processing", createdAt: new Date()
+                });
+            } catch(e) { 
+                btn.innerText = "Place Order Now";
+                return window.showToast("System Error: Could not save order."); 
+            }
+
+            try {
+                const templateParams = {
+                    customer_name: name, order_id: orderID, total_price: finalPrice,
+                    shipping_address: address, customer_email: emailAddr, items_ordered: itemNames
+                };
+                await emailjs.send('service_5gla22j', 'template_c19n2v8', templateParams);
+                window.showToast(`Order Placed! Email receipt sent.`);
+            } catch(e) { window.showToast("Order Placed (Email receipt delayed)."); }
+
+            window.cart = []; window.updateCart(); window.closeModal('checkoutModal'); window.openModal('ordersModal');
+            btn.innerText = "Place Order Now";
+        }
+
+        function loadMyOrders(userId) {
+            const q = query(collection(db, "orders"), where("userId", "==", userId));
+            onSnapshot(q, (snap) => {
+                let html = '';
+                snap.forEach(docSnap => {
+                    const order = docSnap.data();
+                    let color = order.status === 'Processing' ? 'var(--accent)' : (order.status === 'Shipped' ? '#3182ce' : 'var(--primary)');
+                    html += `<div style="border:1px solid #eaeaea; padding:1.2rem; margin-bottom:1rem; border-radius:12px; background:white; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #eee; padding-bottom:10px;">
+                                <span style="font-family:monospace; font-weight:bold; color:var(--dark);">#${order.orderID}</span>
+                                <span style="background:${color}; color:white; padding:4px 10px; border-radius:6px; font-size:0.8rem; font-weight:bold;">${order.status}</span>
+                            </div>
+                            <strong style="color:var(--text); font-size:1.1rem;">Total: ₹${order.totalPaid} (${order.paymentMethod})</strong>
+                            <p style="font-size:0.9rem; color:#777; margin-top:8px; line-height:1.4;">Items: ${order.items.map(i=>i.name).join(', ')}</p>
+                        </div>`;
+                });
+                document.getElementById('myOrdersList').innerHTML = html || '<div style="text-align:center; padding:2rem; color:#999;"><h3>No orders yet</h3></div>';
+            });
+        }
+    </script>
+</body>
+</html>
